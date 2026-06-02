@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>catálogo — portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aileron:wght@200;300;400;600;700;800&family=Caveat:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* =====================================================
+   CATÁLOGO — analog-editorial portfolio
+   Single-file HTML/CSS/JS · no build, no frameworks
+   ===================================================== */
+
+:root {
+  --cream:   #F4F0E6;
+  --celeste: #97C1D9;
+  --navy:    #1C1C3C;
+  --brown:   #3E2D25;
+  --sand:    #E5DBB3;
+  --terra:   #B5522A;
+
+  --sidebar-w: 220px;
+  --header-h: 88px;
+
+  --font-body: 'Aileron', 'Helvetica Neue', Arial, sans-serif;
+  --font-hand: 'Caveat', cursive;
+  --font-mono: 'IBM Plex Mono', 'Courier New', ui-monospace, monospace;
+
+  --shadow-paper: 0 1px 2px rgba(28,28,60,.06), 0 6px 18px rgba(28,28,60,.07);
+  --shadow-card:  0 2px 4px rgba(28,28,60,.08), 0 10px 28px rgba(28,28,60,.10);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--cream);
+  color: var(--brown);
+  font-family: var(--font-body);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body { overflow: hidden; }
+
+/* ---------- Paper grain overlay (fixed, full-screen) ---------- */
+.grain {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: .9;
+  mix-blend-mode: multiply;
+}
+
+/* ---------- Brand header (logo + home button) ---------- */
+.brandbar {
+  position: fixed;
+  top: 0; left: 0;
+  width: var(--sidebar-w);
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px 0 22px;
+  background: var(--cream);
+  z-index: 30;
+  border-right: 1px dashed rgba(62,45,37,.18);
+}
+
+.brand-logo {
+  width: 96px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  /* placeholder for SVG logo abbreviation — to be replaced */
+}
+
+.brand-logo .logo-placeholder {
+  width: 100%; height: 100%;
+  border: 1.5px dashed rgba(62,45,37,.35);
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: rgba(62,45,37,.55);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  background: rgba(229,219,179,.25);
+}
+
+.home-btn {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid var(--brown);
+  background: var(--cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform .2s ease, background .2s ease;
+  color: var(--brown);
+}
+.home-btn:hover { background: var(--sand); transform: rotate(-6deg) scale(1.05); }
+.home-btn svg { width: 18px; height: 18px; }
+
+/* ---------- Sidebar (file folder with vertical tabs) ---------- */
+.sidebar {
+  position: fixed;
+  top: var(--header-h);
+  left: 0;
+  bottom: 0;
+  width: var(--sidebar-w);
+  display: flex;
+  flex-direction: column;
+  z-index: 20;
+  background: var(--cream);
+  box-shadow: 2px 0 0 rgba(62,45,37,.06), 6px 0 18px rgba(28,28,60,.06);
+}
+
+.tab {
+  flex: 1;
+  position: relative;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: flex .55s cubic-bezier(.6,.02,.2,1), filter .3s ease;
+  border-bottom: 1px solid rgba(244,240,230,.18);
+}
+.tab:last-child { border-bottom: none; }
+
+.tab.active { flex: 2.5; }
+
+.tab .tab-label {
+  writing-mode: vertical-lr;
+  transform: rotate(180deg);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.tab .tab-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: .12em;
+  opacity: .75;
+}
+
+.tab .tab-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .6;
+}
+
+.tab[data-tab="audiovisuales"] { background: var(--navy);    color: var(--celeste); }
+.tab[data-tab="fotografia"]    { background: var(--celeste); color: var(--navy); }
+.tab[data-tab="ux"]            { background: var(--sand);    color: var(--brown); }
+.tab[data-tab="editorial"]     { background: var(--brown);   color: var(--sand); }
+
+.tab:hover:not(.active) { filter: brightness(1.08); }
+
+/* arrow notch on active tab pointing right */
+.tab.active::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -10px;
+  transform: translateY(-50%) rotate(45deg);
+  width: 18px;
+  height: 18px;
+  background: inherit;
+  box-shadow: 1px -1px 0 rgba(0,0,0,.04);
+  z-index: 1;
+}
+
+/* small "tab cut" detail on top right corner of each tab */
+.tab::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 14px; height: 14px;
+  border: 1px solid currentColor;
+  opacity: .35;
+  border-radius: 2px;
+}
+
+/* ---------- Main content area ---------- */
+.main {
+  position: fixed;
+  top: 0;
+  left: var(--sidebar-w);
+  right: 0;
+  bottom: 0;
+  background: var(--cream);
+  overflow: hidden;
+  border-top: 2px solid var(--terra);
+}
+
+/* Folio numbers in corners of main */
+.folio {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .15em;
+  color: rgba(62,45,37,.55);
+  z-index: 5;
+  pointer-events: none;
+}
+.folio.tl { top: 14px; left: 22px; }
+.folio.tr { top: 14px; right: 22px; }
+.folio.bl { bottom: 14px; left: 22px; }
+.folio.br { bottom: 14px; right: 22px; }
+
+/* ---------- Panels (no scroll, fade between) ---------- */
+.panel {
+  position: absolute;
+  inset: 0;
+  padding: 56px 64px 48px 64px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px);
+  transition: opacity .55s ease, transform .55s ease, visibility 0s linear .55s;
+  overflow: hidden;
+}
+.panel.active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition: opacity .6s ease .05s, transform .6s ease .05s, visibility 0s;
+}
+
+/* Reveal children with stagger when panel becomes active */
+.panel .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity .65s ease, transform .65s ease;
+}
+.panel.active .reveal { opacity: 1; transform: translateY(0); }
+.panel.active .reveal:nth-child(1) { transition-delay: .10s; }
+.panel.active .reveal:nth-child(2) { transition-delay: .18s; }
+.panel.active .reveal:nth-child(3) { transition-delay: .26s; }
+.panel.active .reveal:nth-child(4) { transition-delay: .34s; }
+.panel.active .reveal:nth-child(5) { transition-delay: .42s; }
+.panel.active .reveal:nth-child(6) { transition-delay: .50s; }
+
+/* =====================================================
+   HOME / LANDING PANEL
+   ===================================================== */
+.home-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 56px;
+  height: 100%;
+  align-items: center;
+}
+
+.home-text { position: relative; }
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  color: var(--terra);
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.eyebrow::before {
+  content: "";
+  width: 28px; height: 1.5px;
+  background: var(--terra);
+}
+
+.brand-title {
+  font-family: var(--font-body);
+  font-weight: 200;
+  font-size: clamp(54px, 7.5vw, 112px);
+  line-height: .92;
+  color: var(--navy);
+  letter-spacing: -.02em;
+  margin-bottom: 26px;
+}
+.brand-title em {
+  font-style: normal;
+  font-weight: 700;
+  display: block;
+  font-size: .58em;
+  letter-spacing: -.005em;
+  color: var(--brown);
+  margin-top: 8px;
+}
+
+.brand-tagline {
+  font-family: var(--font-hand);
+  font-size: 30px;
+  color: var(--terra);
+  transform: rotate(-1.2deg);
+  display: inline-block;
+  margin-bottom: 28px;
+  line-height: 1.1;
+}
+
+.brand-desc {
+  max-width: 460px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: rgba(62,45,37,.85);
+  font-weight: 300;
+  margin-bottom: 32px;
+}
+
+.home-meta {
+  display: flex;
+  gap: 28px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(62,45,37,.7);
+}
+.home-meta span { display: flex; align-items: center; gap: 8px; }
+.home-meta span::before {
+  content: "";
+  width: 6px; height: 6px;
+  background: var(--terra);
+  border-radius: 50%;
+}
+
+/* home photo card with binder clip + washi tape */
+.home-photo-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-photo {
+  position: relative;
+  width: min(420px, 90%);
+  aspect-ratio: 4/5;
+  background: var(--sand);
+  box-shadow: var(--shadow-card);
+  transform: rotate(2.2deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo-placeholder {
+  position: absolute;
+  inset: 16px;
+  border: 1.5px dashed rgba(62,45,37,.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: repeating-linear-gradient(45deg, rgba(62,45,37,.04) 0 8px, transparent 8px 16px);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .15em;
+  color: rgba(62,45,37,.65);
+  text-transform: uppercase;
+  padding: 24px;
+  gap: 12px;
+}
+.photo-placeholder strong {
+  font-family: var(--font-hand);
+  font-size: 22px;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--terra);
+  font-weight: 600;
+}
+
+/* washi tape — sand-colored semi-transparent strips */
+.washi {
+  position: absolute;
+  background: rgba(229,219,179,.72);
+  border-left: 1px dashed rgba(181,82,42,.18);
+  border-right: 1px dashed rgba(181,82,42,.18);
+  box-shadow: 0 2px 4px rgba(28,28,60,.08);
+}
+.washi.w-tl { top: -14px; left: -22px; width: 110px; height: 26px; transform: rotate(-14deg); }
+.washi.w-br { bottom: -10px; right: -20px; width: 92px; height: 22px; transform: rotate(8deg); }
+
+/* binder clip on top of home photo */
+.binder-clip {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  z-index: 3;
+  filter: drop-shadow(0 2px 3px rgba(28,28,60,.25));
+}
+
+/* sticker buttons */
+.sticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 22px 13px;
+  background: var(--terra);
+  color: var(--cream);
+  font-family: var(--font-hand);
+  font-size: 22px;
+  font-weight: 600;
+  border: none;
+  border-radius: 28px 32px 26px 30px / 30px 26px 32px 28px;
+  cursor: pointer;
+  text-decoration: none;
+  transform: rotate(-2deg);
+  box-shadow: var(--shadow-paper);
+  animation: stickerBounce 4.5s ease-in-out infinite;
+  transition: transform .25s ease;
+}
+.sticker:hover { transform: rotate(-2deg) scale(1.06); }
+.sticker.alt { background: var(--navy); color: var(--cream); transform: rotate(1.5deg); animation-delay: -2s; }
+
+@keyframes stickerBounce {
+  0%, 100% { transform: rotate(-2deg) translateY(0); }
+  50%      { transform: rotate(-2deg) translateY(-4px); }
+}
+
+.cta-row { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+
+/* ---------- Section panels — shared scaffolding ---------- */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 28px;
+  margin-bottom: 36px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid rgba(62,45,37,.18);
+}
+
+.section-num {
+  font-family: var(--font-body);
+  font-weight: 200;
+  font-size: clamp(80px, 11vw, 168px);
+  line-height: .8;
+  letter-spacing: -.04em;
+  color: var(--terra);
+}
+
+.section-meta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.section-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  color: rgba(0,0,0,.55);
+}
+.section-title {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: clamp(34px, 4.4vw, 56px);
+  letter-spacing: -.02em;
+  line-height: 1;
+}
+.section-sub {
+  font-family: var(--font-hand);
+  font-size: 26px;
+  margin-top: 4px;
+}
+
+.section-stamp {
+  position: absolute;
+  top: 64px;
+  right: 64px;
+  width: 130px;
+  height: 130px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  transform: rotate(-9deg);
+  opacity: .55;
+  padding: 18px;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.section-body {
+  height: calc(100% - 200px);
+  overflow: hidden;
+  position: relative;
+}
+
+.section-placeholder {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  border: 2px dashed currentColor;
+  border-radius: 6px;
+  padding: 40px;
+  opacity: .55;
+  text-align: center;
+}
+.section-placeholder .ph-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+.section-placeholder .ph-msg {
+  font-family: var(--font-hand);
+  font-size: 32px;
+  line-height: 1.2;
+  max-width: 520px;
+}
+.section-placeholder .ph-hint {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 300;
+  max-width: 460px;
+  line-height: 1.6;
+}
+
+/* Section color schemes — match the sidebar tab colors */
+.panel[data-panel="audiovisuales"] { background: var(--navy);    color: var(--celeste); }
+.panel[data-panel="fotografia"]    { background: var(--celeste); color: var(--navy); }
+.panel[data-panel="ux"]            { background: var(--sand);    color: var(--brown); }
+.panel[data-panel="editorial"]     { background: var(--brown);   color: var(--sand); }
+
+.panel[data-panel="audiovisuales"] .section-num,
+.panel[data-panel="editorial"]    .section-num { color: var(--terra); }
+.panel[data-panel="fotografia"]    .section-num { color: var(--navy); }
+.panel[data-panel="ux"]            .section-num { color: var(--terra); }
+
+/* ---------- Decorative corner tape on every section ---------- */
+.panel .corner-tape {
+  position: absolute;
+  width: 130px;
+  height: 28px;
+  background: rgba(229,219,179,.55);
+  border-left: 1px dashed rgba(181,82,42,.25);
+  border-right: 1px dashed rgba(181,82,42,.25);
+  box-shadow: 0 2px 4px rgba(0,0,0,.10);
+  pointer-events: none;
+}
+.panel .corner-tape.tl { top: -8px; left: 36px; transform: rotate(-4deg); }
+.panel .corner-tape.br { bottom: -8px; right: 36px; transform: rotate(2deg); }
+
+/* =====================================================
+   RESPONSIVE — mobile at 800px
+   ===================================================== */
+@media (max-width: 800px) {
+  body { overflow: auto; }
+
+  :root { --sidebar-w: 0px; --header-h: 64px; }
+
+  .brandbar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px dashed rgba(62,45,37,.18);
+    padding: 0 18px;
+  }
+  .brand-logo { width: 84px; height: 36px; }
+
+  .sidebar {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 64px;
+    flex-direction: row;
+    box-shadow: 0 -2px 0 rgba(62,45,37,.06), 0 -6px 18px rgba(28,28,60,.06);
+  }
+
+  .tab {
+    flex: 1;
+    border-bottom: none;
+    border-right: 1px solid rgba(244,240,230,.18);
+  }
+  .tab:last-child { border-right: none; }
+  .tab.active { flex: 1.9; }
+
+  .tab .tab-label {
+    writing-mode: horizontal-tb;
+    transform: none;
+    font-size: 11px;
+    letter-spacing: .14em;
+    gap: 10px;
+    text-align: center;
+    padding: 0 6px;
+  }
+  .tab .tab-label .tab-dot { display: none; }
+  .tab.active::after {
+    top: -10px;
+    right: 50%;
+    transform: translateX(50%) rotate(45deg);
+  }
+  .tab::before { top: 6px; right: 6px; width: 8px; height: 8px; }
+
+  .main {
+    position: relative;
+    left: 0;
+    top: var(--header-h);
+    bottom: 64px;
+    height: calc(100vh - var(--header-h) - 64px);
+  }
+
+  .panel {
+    padding: 28px 22px 32px 22px;
+    overflow-y: auto;
+  }
+
+  .home-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding-bottom: 24px;
+  }
+
+  .home-photo { width: min(320px, 80%); margin: 0 auto; }
+  .section-stamp { width: 90px; height: 90px; top: 22px; right: 22px; font-size: 8px; }
+  .section-head { gap: 16px; margin-bottom: 22px; padding-bottom: 14px; }
+  .section-num { font-size: 64px; }
+  .section-title { font-size: 30px; }
+  .section-sub { font-size: 20px; }
+  .section-body { height: auto; min-height: 280px; }
+  .folio { font-size: 10px; }
+  .folio.tl, .folio.tr { top: 8px; }
+  .folio.bl, .folio.br { bottom: 8px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ Paper grain overlay ============ -->
+<svg class="grain" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <filter id="paperGrain">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>
+    <feColorMatrix values="0 0 0 0 0.24
+                           0 0 0 0 0.18
+                           0 0 0 0 0.15
+                           0 0 0 1 0"/>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#paperGrain)" opacity="0.035"/>
+</svg>
+
+<!-- ============ Brand header (logo + home btn) ============ -->
+<header class="brandbar">
+  <a href="#" class="brand-logo" data-go="home" aria-label="catálogo — inicio">
+    <!-- TODO: replace .logo-placeholder with the SVG logo abbreviation -->
+    <div class="logo-placeholder">LOGO SVG</div>
+  </a>
+  <button class="home-btn" data-go="home" aria-label="Volver al inicio" title="Inicio">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 11l9-8 9 8"/>
+      <path d="M5 10v10h14V10"/>
+      <path d="M10 20v-6h4v6"/>
+    </svg>
+  </button>
+</header>
+
+<!-- ============ Sidebar (file folder vertical tabs) ============ -->
+<aside class="sidebar" role="tablist" aria-label="Secciones del portfolio">
+  <div class="tab" data-tab="audiovisuales" role="tab" tabindex="0">
+    <div class="tab-label">
+      <span class="tab-num">01</span>
+      <span class="tab-dot"></span>
+      Audiovisuales
+    </div>
+  </div>
+  <div class="tab" data-tab="fotografia" role="tab" tabindex="0">
+    <div class="tab-label">
+      <span class="tab-num">02</span>
+      <span class="tab-dot"></span>
+      Fotografía
+    </div>
+  </div>
+  <div class="tab" data-tab="ux" role="tab" tabindex="0">
+    <div class="tab-label">
+      <span class="tab-num">03</span>
+      <span class="tab-dot"></span>
+      Diseño UX/UI
+    </div>
+  </div>
+  <div class="tab" data-tab="editorial" role="tab" tabindex="0">
+    <div class="tab-label">
+      <span class="tab-num">04</span>
+      <span class="tab-dot"></span>
+      Diseño Editorial
+    </div>
+  </div>
+</aside>
+
+<!-- ============ Main content / panels ============ -->
+<main class="main" id="main">
+
+  <!-- ----- HOME / INDEX ----- -->
+  <section class="panel active" data-panel="home">
+    <div class="folio tl">00 — ÍNDICE</div>
+    <div class="folio tr">CATÁLOGO / 2026</div>
+    <div class="folio bl">ARCHIVO PERSONAL</div>
+    <div class="folio br">FOLIO 00</div>
+
+    <div class="corner-tape tl"></div>
+
+    <div class="home-grid">
+
+      <div class="home-text">
+        <div class="eyebrow reveal">Portfolio · Archivo abierto</div>
+
+        <h1 class="brand-title reveal">
+          catálogo
+          <em>el diseño como un territorio amplio</em>
+        </h1>
+
+        <div class="brand-tagline reveal">un archivo de procesos, huellas y resultados</div>
+
+        <p class="brand-desc reveal">
+          Esto no es solo una vitrina de trabajos terminados. Es un archivo de procesos, experiencias y todo aquello que dejó una marca. Cada sección es una carpeta. Cada proyecto, una ficha que se guarda, se relee y se mira de nuevo.
+        </p>
+
+        <div class="cta-row reveal">
+          <a class="sticker" href="#" data-go="audiovisuales">explorar el archivo →</a>
+          <a class="sticker alt" href="#" data-go="editorial">empezar por editorial</a>
+        </div>
+
+        <div class="home-meta reveal" style="margin-top: 36px;">
+          <span>04 secciones</span>
+          <span>est. 2026</span>
+          <span>buenos aires · ar</span>
+        </div>
+      </div>
+
+      <div class="home-photo-wrap reveal">
+        <div class="home-photo">
+          <!-- Binder clip SVG on top of the home photo -->
+          <svg class="binder-clip" width="58" height="44" viewBox="0 0 58 44" aria-hidden="true">
+            <!-- back plate -->
+            <rect x="10" y="8" width="38" height="28" rx="2" fill="#2a2a2a" stroke="#111" stroke-width="1"/>
+            <rect x="14" y="12" width="30" height="20" rx="1" fill="#3a3a3a"/>
+            <!-- two metal loops -->
+            <path d="M14 8 C 14 -2, 26 -2, 26 8" fill="none" stroke="#bbb" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M32 8 C 32 -2, 44 -2, 44 8" fill="none" stroke="#bbb" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- highlight -->
+            <rect x="12" y="10" width="34" height="2" fill="rgba(255,255,255,.18)"/>
+          </svg>
+
+          <div class="washi w-tl"></div>
+          <div class="washi w-br"></div>
+
+          <div class="photo-placeholder">
+            <span>[ FOTO PRINCIPAL ]</span>
+            <strong>retrato / objeto / portada<br/>del catálogo</strong>
+            <span>subir imagen aquí</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ----- 01 · AUDIOVISUALES ----- -->
+  <section class="panel" data-panel="audiovisuales">
+    <div class="folio tl" style="color: rgba(151,193,217,.7);">01 — AUDIOVISUALES</div>
+    <div class="folio tr" style="color: rgba(151,193,217,.7);">ROLLO / REEL</div>
+    <div class="folio bl" style="color: rgba(151,193,217,.7);">FOLIO 01</div>
+    <div class="folio br" style="color: rgba(151,193,217,.7);">CATÁLOGO · 2026</div>
+
+    <div class="corner-tape tl"></div>
+    <div class="corner-tape br"></div>
+
+    <div class="section-head reveal">
+      <div class="section-num">01</div>
+      <div class="section-meta">
+        <div class="section-kicker">Sección uno · rollo de película</div>
+        <h2 class="section-title">Audiovisuales</h2>
+        <div class="section-sub">imagen en movimiento, registros y montajes</div>
+      </div>
+    </div>
+
+    <div class="section-stamp reveal">Reel<br/>2026<br/>· nº 01 ·</div>
+
+    <div class="section-body reveal">
+      <div class="section-placeholder">
+        <div class="ph-tag">contenido pendiente</div>
+        <div class="ph-msg">acá entran piezas audiovisuales,<br/>reels y registros en video</div>
+        <div class="ph-hint">Enviame los archivos / enlaces / capturas de esta sección y los maqueto: video reel, ficha técnica, créditos, stills, etc.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ----- 02 · FOTOGRAFÍA ----- -->
+  <section class="panel" data-panel="fotografia">
+    <div class="folio tl" style="color: rgba(28,28,60,.7);">02 — FOTOGRAFÍA</div>
+    <div class="folio tr" style="color: rgba(28,28,60,.7);">CONTACTO / HOJA</div>
+    <div class="folio bl" style="color: rgba(28,28,60,.7);">FOLIO 02</div>
+    <div class="folio br" style="color: rgba(28,28,60,.7);">CATÁLOGO · 2026</div>
+
+    <div class="corner-tape tl"></div>
+    <div class="corner-tape br"></div>
+
+    <div class="section-head reveal">
+      <div class="section-num">02</div>
+      <div class="section-meta">
+        <div class="section-kicker">Sección dos · hoja de contactos</div>
+        <h2 class="section-title">Fotografía</h2>
+        <div class="section-sub">una mirada que archiva y nombra</div>
+      </div>
+    </div>
+
+    <div class="section-stamp reveal">Foto<br/>2026<br/>· nº 02 ·</div>
+
+    <div class="section-body reveal">
+      <div class="section-placeholder">
+        <div class="ph-tag">contenido pendiente</div>
+        <div class="ph-msg">acá entran series fotográficas,<br/>hoja de contactos y registros</div>
+        <div class="ph-hint">Pasame las series con sus títulos, año, lugar y un texto breve. Si querés, también una mini "hoja de contactos" como portada de la sección.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ----- 03 · DISEÑO UX/UI ----- -->
+  <section class="panel" data-panel="ux">
+    <div class="folio tl" style="color: rgba(62,45,37,.7);">03 — DISEÑO UX/UI</div>
+    <div class="folio tr" style="color: rgba(62,45,37,.7);">FICHA TÉCNICA</div>
+    <div class="folio bl" style="color: rgba(62,45,37,.7);">FOLIO 03</div>
+    <div class="folio br" style="color: rgba(62,45,37,.7);">CATÁLOGO · 2026</div>
+
+    <div class="corner-tape tl"></div>
+    <div class="corner-tape br"></div>
+
+    <div class="section-head reveal">
+      <div class="section-num">03</div>
+      <div class="section-meta">
+        <div class="section-kicker">Sección tres · ficha técnica</div>
+        <h2 class="section-title">Diseño UX/UI</h2>
+        <div class="section-sub">interfaces que se piensan y se prueban</div>
+      </div>
+    </div>
+
+    <div class="section-stamp reveal">UX/UI<br/>2026<br/>· nº 03 ·</div>
+
+    <div class="section-body reveal">
+      <div class="section-placeholder">
+        <div class="ph-tag">contenido pendiente</div>
+        <div class="ph-msg">acá entran proyectos de interfaz,<br/>flujos, prototipos y procesos</div>
+        <div class="ph-hint">Pasame: nombre del proyecto, problema, rol, herramientas, screenshots / mockups y una conclusión o aprendizaje.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ----- 04 · DISEÑO EDITORIAL ----- -->
+  <section class="panel" data-panel="editorial">
+    <div class="folio tl" style="color: rgba(229,219,179,.7);">04 — DISEÑO EDITORIAL</div>
+    <div class="folio tr" style="color: rgba(229,219,179,.7);">PLIEGO / TIPO</div>
+    <div class="folio bl" style="color: rgba(229,219,179,.7);">FOLIO 04</div>
+    <div class="folio br" style="color: rgba(229,219,179,.7);">CATÁLOGO · 2026</div>
+
+    <div class="corner-tape tl"></div>
+    <div class="corner-tape br"></div>
+
+    <div class="section-head reveal">
+      <div class="section-num">04</div>
+      <div class="section-meta">
+        <div class="section-kicker">Sección cuatro · pliego encuadernado</div>
+        <h2 class="section-title">Diseño Editorial</h2>
+        <div class="section-sub">libros, fanzines y piezas impresas</div>
+      </div>
+    </div>
+
+    <div class="section-stamp reveal">Editorial<br/>2026<br/>· nº 04 ·</div>
+
+    <div class="section-body reveal">
+      <div class="section-placeholder">
+        <div class="ph-tag">contenido pendiente</div>
+        <div class="ph-msg">acá entran piezas editoriales,<br/>tapas, dobles páginas y mockups</div>
+        <div class="ph-hint">Pasame: título de la pieza, formato, breve descripción y las fotos / scans. Si hay tipografías o paletas específicas, también las anoto.</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* =====================================================
+   Panel navigation — no scroll, fade between panels
+   ===================================================== */
+(function () {
+  const tabs   = document.querySelectorAll('.tab');
+  const panels = document.querySelectorAll('.panel');
+
+  function show(target) {
+    panels.forEach(p => p.classList.toggle('active', p.dataset.panel === target));
+    tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === target));
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => show(tab.dataset.tab));
+    tab.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        show(tab.dataset.tab);
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-go]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      show(el.dataset.go);
+    });
+  });
+
+  // optional: keyboard arrows to move between sections
+  document.addEventListener('keydown', e => {
+    const order = ['home', 'audiovisuales', 'fotografia', 'ux', 'editorial'];
+    const current = document.querySelector('.panel.active')?.dataset.panel || 'home';
+    const i = order.indexOf(current);
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      show(order[Math.min(i + 1, order.length - 1)]);
+    }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      show(order[Math.max(i - 1, 0)]);
+    }
+    if (e.key === 'Escape') show('home');
+  });
+})();
+</script>
+
+</body>
+</html>
